@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulator demonstrations and research results for Learning Robotic Tasks: A Multi-Agent Approach, the doctoral dissertation of Jorge E. Gutiérrez Gómez.">
+  <title>Learning Robotic Tasks: A Multi-Agent Approach</title>
+  <link rel="icon" href="marca.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="capitulos.js"></script>
+  <script defer src="demostraciones.js"></script>
+  <script defer src="explorador.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="shell header-inner">
+      <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true"></span>Dissertation Supplement</a>
+      <nav class="site-nav" aria-label="Dissertation chapters">
+        <a href="#inicio" aria-current="page">Overview</a>
+        <a href="#chapter-8"><span>Ch. 8</span> Coordination</a>
+        <a href="#chapter-7"><span>Ch. 7</span> Transformer</a>
+        <a href="#chapter-6"><span>Ch. 6</span> Graph planning</a>
+        <a href="#chapter-5"><span>Ch. 5</span> Reward fields</a>
+        <a href="#chapter-4"><span>Ch. 4</span> Exploration</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="overview" aria-labelledby="overview-title">
+      <div class="shell hero">
+        <header class="overview-intro">
+          <div>
+            <p class="kicker">Chapter 8 · Mobile manipulation</p>
+            <h1 id="overview-title" tabindex="-1">Learning Robotic Tasks<span class="accent">:</span> <span class="dissertation-subtitle">A Multi-Agent Approach</span></h1>
+            <p class="lede">Three agents plan locally for base navigation, arm reaching, and arm escape. They exchange signals when one motion could interfere with another.</p>
+          </div>
+          <div class="thesis-credit">
+            <strong>Jorge E. Gutiérrez Gómez</strong>
+            <span>PhD Dissertation · INAOE · 2026</span>
+          </div>
+        </header>
+
+        <figure class="agent-diagram" id="agent-diagram" aria-labelledby="agent-diagram-title">
+          <figcaption class="agent-diagram-heading">
+            <h2 id="agent-diagram-title">Three agents, one shared robot</h2>
+            <a class="chapter-reference" href="#coordination-example">Watch the replay</a>
+          </figcaption>
+
+          <div class="agent-lanes">
+            <section class="agent-node agent-node-navigation" aria-labelledby="navigation-node-title">
+              <h3 id="navigation-node-title">Base navigation</h3>
+              <p>Chooses the RB1 route and replans when a transition is blocked.</p>
+              <dl>
+                <div>
+                  <dt><span aria-hidden="true">↓</span> Publishes</dt>
+                  <dd>Base-path proposal with its ID, plus progress for arm escape.</dd>
+                </div>
+                <div>
+                  <dt><span aria-hidden="true">↑</span> Reads</dt>
+                  <dd>Pause, route-specific clearance and release, or blocked transitions from arm escape.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="agent-node agent-node-escape" aria-labelledby="escape-node-title">
+              <h3 id="escape-node-title">Arm escape</h3>
+              <p>Predicts collisions along the base route and chooses how to respond.</p>
+              <dl>
+                <div>
+                  <dt><span aria-hidden="true">↓</span> Publishes</dt>
+                  <dd>Preventive pause, clearance and release, or blocked transitions for navigation.</dd>
+                </div>
+                <div>
+                  <dt><span aria-hidden="true">↑</span> Reads</dt>
+                  <dd>The base proposal and progress, plus the current arm state.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="agent-node agent-node-reaching" aria-labelledby="reaching-node-title">
+              <h3 id="reaching-node-title">Arm reaching</h3>
+              <p>Plans when the target enters the arm’s workspace and moves when arm access is available.</p>
+              <dl>
+                <div>
+                  <dt><span aria-hidden="true">↓</span> Publishes</dt>
+                  <dd>Reaching-path proposal, arm-motion requests, and task status.</dd>
+                </div>
+                <div>
+                  <dt><span aria-hidden="true">↑</span> Reads</dt>
+                  <dd>Target and robot state, arm access, and motion confirmations.</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+
+          <div class="agent-bridge">
+            <h3>Coordination bridge</h3>
+            <p>Relays proposals and signals, shares the MuJoCo state, and grants exclusive arm access. Escape has priority when it needs to move the arm.</p>
+          </div>
+        </figure>
+
+        <div class="coordination-workbench" id="coordination-example">
+          <section class="coordination-method" aria-labelledby="coordination-method-title">
+            <h2 id="coordination-method-title">The coordination sequence</h2>
+            <p>Select a step to see it in the pause–escape–release replay.</p>
+            <ol id="coordination-steps" class="coordination-steps"></ol>
+            <a class="chapter-reference coordination-link" href="#chapter-8">Explore all five coordination cases</a>
+          </section>
+
+          <div id="overview-player">
+            <figure class="player" id="reproductor" aria-labelledby="clip-title">
+              <div class="video-display">
+                <video controls controlslist="nodownload" playsinline preload="metadata"
+                  id="clip-video" src="media/coordinacion-pausa-escape.mp4" poster="media/coordinacion-pausa-escape.webp"
+                  aria-labelledby="clip-title" aria-describedby="clip-description"></video>
+                <p hidden id="video-error" role="status">The video could not be played. Reload the page or choose another example.</p>
+              </div>
+              <figcaption class="player-info">
+                <div class="player-meta">
+                  <p class="kicker" id="clip-meta">Chapter 8 · MuJoCo replay</p>
+                  <span id="clip-duration" aria-label="Video duration"></span>
+                </div>
+                <h2 id="clip-title">Pause, escape, and release</h2>
+                <p id="clip-description">The RB1 base pauses when the arm-escape agent predicts an overlap with the sofa. Once the Kinova Jaco moves clear, the base resumes and the arm-reaching agent moves toward the bottle.</p>
+                <p class="clip-evidence" id="clip-evidence" hidden></p>
+                <div class="video-timeline" id="video-timeline" role="group" aria-label="Jump to a moment in the video" hidden></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <section class="chapter-index" id="chapters" aria-labelledby="chapter-index-title">
+        <div class="shell">
+          <div class="section-heading depth-heading">
+            <div>
+              <p class="kicker">Reading path</p>
+              <h2 id="chapter-index-title">Go deeper into the method</h2>
+            </div>
+            <p>The coordinated trials use <a href="#chapter-6">heat-diffusion planners</a>. The Transformer chapter examines how individual planners can learn from those expert decisions.</p>
+          </div>
+          <div class="depth-track" id="depth-track"></div>
+          <noscript><p>Enable JavaScript to open the individual chapter views.</p></noscript>
+        </div>
+      </section>
+    </section>
+
+    <article class="shell chapter-view" id="chapter-view" aria-labelledby="chapter-title" hidden>
+      <header class="chapter-header">
+        <p class="kicker" id="chapter-number"></p>
+        <h1 id="chapter-title" tabindex="-1"></h1>
+        <p id="chapter-description" class="lede"></p>
+        <nav class="section-links" id="chapter-sections" aria-label="On this chapter page">
+          <a id="chapter-videos-link" href="#chapter-videos">Videos</a>
+          <a id="chapter-method-link" href="#chapter-method">Method</a>
+          <a id="chapter-results-link" href="#chapter-8-results">Results</a>
+          <a id="chapter-paper-link" href="#chapter-4-publications" hidden>Publications</a>
+        </nav>
+      </header>
+
+      <section id="chapter-videos" class="chapter-videos" aria-label="Chapter videos">
+        <div id="chapter-player"></div>
+        <aside class="video-library" aria-labelledby="library-title">
+          <h2 id="library-title">In this chapter</h2>
+          <div class="chapter-playlist" id="chapter-playlist"></div>
+        </aside>
+      </section>
+
+      <section class="chapter-method" id="chapter-method" aria-labelledby="method-heading">
+        <div class="section-heading"><h2 id="method-heading">How it works</h2></div>
+        <ol id="method-steps" class="method-steps"></ol>
+        <p class="method-connection" id="coordination-planners" hidden>The coordinated trials use the <a href="#chapter-6">local heat-diffusion planners</a>. <a href="#chapter-7">Transformer planning</a> is evaluated on individual reaching and escape tasks.</p>
+      </section>
+      <div class="chapter-detail" id="chapter-detail"></div>
+      <nav id="chapter-neighbors" class="chapter-neighbors" aria-label="Reading path"></nav>
+    </article>
+
+    <section class="shell archive" id="archive" aria-labelledby="archive-title" hidden>
+      <h1 id="archive-title" tabindex="-1"></h1>
+      <div id="archive-content" class="archive-content"></div>
+    </section>
+    <p class="sr-only" id="view-status" role="status"></p>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div><strong>Jorge E. Gutiérrez Gómez</strong><p>PhD in Computer Science, INAOE</p></div>
+      <p>MuJoCo simulation and discrete evaluation</p>
+    </div>
+  </footer>
+
+  <template id="results-4">
+    <section id="chapter-4-results" class="result-panel" aria-labelledby="results-4-title">
+      <h2 id="results-4-title">Exploration coverage</h2>
+      <p>In the convex-obstacle map, both random-action runs started from the same position and used 16,000 wheel commands.</p>
+      <dl class="metric-pair">
+        <div><dt>Wheel commands [−1, 1]²</dt><dd><strong>26.83%</strong><span>132 of 492 free cells · 292 episodes</span></dd></div>
+        <div><dt>Wheel commands [0, 1]²</dt><dd><strong>44.31%</strong><span>218 of 492 free cells · 1,296 episodes</span></dd></div>
+      </dl>
+    </section>
+  </template>
+
+  <template id="results-5">
+    <section id="chapter-5-results" class="result-panel" aria-labelledby="results-5-title">
+      <h2 id="results-5-title">Learning in the concave environment</h2>
+      <p>In the deterministic evaluation with fixed start and goal positions, the heat-diffusion reward with filtering first reached the 90% success threshold after <strong>250,615 training steps</strong>.</p>
+    </section>
+  </template>
+
+  <template id="results-6">
+    <section id="chapter-6-results" class="result-panel" aria-labelledby="results-6-title">
+      <h2 id="results-6-title">Jaco reaching on the configuration graph</h2>
+      <p>Heat diffusion reached the discrete goal in <strong>250 of 250 planning queries</strong>. Its paths averaged <strong>1.022 times</strong> the length of the exact shortest path on the graph.</p>
+    </section>
+  </template>
+
+  <template id="results-7">
+    <section id="chapter-7-results" class="result-panel" aria-labelledby="results-7-title">
+      <h2 id="results-7-title">Discrete task completion</h2>
+      <p>Top-1 follows the highest-ranked action. Top-3 searches alternative actions through backtracking for reaching and lazy breadth-first search for escape.</p>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Task completion by case, evaluation split, and strategy</caption>
+          <thead><tr><th scope="col">Case</th><th scope="col">Starts</th><th scope="col">Top-1</th><th scope="col">Top-3</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Jaco reaching</th><td>500 <small>test</small></td><td>11.8%</td><td>79.2%</td></tr>
+            <tr><th scope="row">RB1 reaching</th><td>2,500 <small>test</small></td><td>81.88%</td><td>97.08%</td></tr>
+            <tr><th scope="row">Jaco escape</th><td>1,800 <small>test</small></td><td>99.33%</td><td>100%</td></tr>
+            <tr><th scope="row">RB1 escape</th><td>80 <small>validation</small></td><td>73.75%</td><td>100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="panel-note">The table reports completion on discrete configuration graphs. The videos replay selected validation cases.</p>
+    </section>
+  </template>
+
+  <template id="results-8">
+    <section id="chapter-8-results" class="result-panel" aria-labelledby="results-8-title">
+      <h2 id="results-8-title">Paired coordination results</h2>
+      <p>Each condition uses the same 100 tasks. The agents use heat-diffusion planners. Success requires navigation and geometric reaching, and collision is evaluated using arm geometry sampled at 2 cm.</p>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Successes and collisions by coordination condition</caption>
+          <thead><tr><th scope="col">Condition</th><th scope="col">Success</th><th scope="col">Collision</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Proactive arm escape</th><td>94</td><td>6</td></tr>
+            <tr><th scope="row">Pause and escape</th><td>94</td><td>6</td></tr>
+            <tr><th scope="row">Fixed arm with base replanning</th><td>99</td><td>1</td></tr>
+            <tr><th scope="row">No coordination</th><td>0</td><td>100</td></tr>
+            <tr><th scope="row">No proposal-specific review</th><td>0</td><td>100</td></tr>
+            <tr><th scope="row">No transition constraints</th><td>0</td><td>100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="panel-note">The fixed-arm condition allowed 900 s. The other conditions allowed 180 s.</p>
+    </section>
+  </template>
+
+  <template id="publications-4">
+    <section id="chapter-4-publications" class="publication-panel" aria-labelledby="publications-4-title">
+      <p class="kicker">Chapter 4</p>
+      <h2 id="publications-4-title">Exploration publications</h2>
+      <ul class="publication-list">
+        <li>
+          <a href="https://link.springer.com/chapter/10.1007/978-3-031-96255-4_28">Evaluating Deep Reinforcement Learning for Robotic Navigation</a>
+          <p>MCPR 2025 · Conference paper</p>
+        </li>
+        <li>
+          <strong>Evaluation of Deep Reinforcement Learning and Action-Space Design for Sparse-Reward Robotic Navigation</strong>
+          <p>Computación y Sistemas · Accepted November 12, 2026</p>
+          <a class="chapter-reference" href="https://robotics-eval-artifacts.github.io/article_video_gallery/">Article video gallery</a>
+        </li>
+      </ul>
+    </section>
+  </template>
+
+  <template id="publications-5">
+    <section id="chapter-5-publications" class="publication-panel" aria-labelledby="publications-5-title">
+      <p class="kicker">Chapter 5</p>
+      <h2 id="publications-5-title">Heat-diffusion publication</h2>
+      <ul class="publication-list">
+        <li>
+          <a href="https://link.springer.com/article/10.1007/s41315-026-00557-4">Heat-Diffusion Reward Fields on Grids for Sparse-Reward Reinforcement Learning in Robotic Navigation</a>
+          <p>International Journal of Intelligent Robotics and Applications · 2026</p>
+          <a class="chapter-reference" href="https://jorgeeduardogutierrez.github.io/heat-diffusion-rl-navigation/">Article videos and interactive fields</a>
+        </li>
+      </ul>
+    </section>
+  </template>
+</body>
+</html>
